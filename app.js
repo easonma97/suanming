@@ -73,6 +73,211 @@ const WUXING_CLASS = {
     '水': 'wuxing-water'
 };
 
+// ===== 十神系统 =====
+// 十神名称
+const SHISHEN_NAMES = ['比肩', '劫财', '食神', '伤官', '偏财', '正财', '七杀', '正官', '偏印', '正印'];
+
+// 十神关系表：以日主天干为基准，其他天干与日主的关系
+// 索引 = (其他天干索引 - 日主天干索引 + 10) % 10
+const SHISHEN_RELATION = {
+    0: '比肩',  // 同我者
+    1: '劫财',  // 同我异性
+    2: '食神',  // 我生者同性
+    3: '伤官',  // 我生者异性
+    4: '偏财',  // 我克者同性
+    5: '正财',  // 我克者异性
+    6: '七杀',  // 克我者同性
+    7: '正官',  // 克我者异性
+    8: '偏印',  // 生我者同性
+    9: '正印'   // 生我者异性
+};
+
+// 十神特性描述
+const SHISHEN_DESC = {
+    '比肩': { emoji: '👥', meaning: '同辈、朋友、竞争', trait: '独立自主、自尊心强' },
+    '劫财': { emoji: '⚔️', meaning: '兄弟、争夺、冲动', trait: '果断积极、争强好胜' },
+    '食神': { emoji: '🍀', meaning: '才华、口福、子女', trait: '温和宽厚、才思敏捷' },
+    '伤官': { emoji: '💫', meaning: '聪明、叛逆、创新', trait: '才华横溢、个性鲜明' },
+    '偏财': { emoji: '💵', meaning: '横财、父亲、慷慨', trait: '为人大方、善于交际' },
+    '正财': { emoji: '💰', meaning: '稳定收入、妻子', trait: '勤俭持家、踏实可靠' },
+    '七杀': { emoji: '🗡️', meaning: '压力、魄力、权威', trait: '刚毅果断、有领导力' },
+    '正官': { emoji: '👔', meaning: '正职、名声、丈夫', trait: '正直守法、有责任心' },
+    '偏印': { emoji: '📚', meaning: '偏门学问、继母', trait: '思维独特、多才多艺' },
+    '正印': { emoji: '🎓', meaning: '学业、母亲、贵人', trait: '仁慈博爱、重视名誉' }
+};
+
+// 地支藏干表
+const DIZHI_CANGGAN = {
+    '子': ['癸'],
+    '丑': ['己', '癸', '辛'],
+    '寅': ['甲', '丙', '戊'],
+    '卯': ['乙'],
+    '辰': ['戊', '乙', '癸'],
+    '巳': ['丙', '戊', '庚'],
+    '午': ['丁', '己'],
+    '未': ['己', '丁', '乙'],
+    '申': ['庚', '壬', '戊'],
+    '酉': ['辛'],
+    '戌': ['戊', '辛', '丁'],
+    '亥': ['壬', '甲']
+};
+
+// ===== 纳音五行 =====
+// 六十甲子纳音表
+const NAYIN = {
+    '甲子': '海中金', '乙丑': '海中金',
+    '丙寅': '炉中火', '丁卯': '炉中火',
+    '戊辰': '大林木', '己巳': '大林木',
+    '庚午': '路旁土', '辛未': '路旁土',
+    '壬申': '剑锋金', '癸酉': '剑锋金',
+    '甲戌': '山头火', '乙亥': '山头火',
+    '丙子': '涧下水', '丁丑': '涧下水',
+    '戊寅': '城头土', '己卯': '城头土',
+    '庚辰': '白蜡金', '辛巳': '白蜡金',
+    '壬午': '杨柳木', '癸未': '杨柳木',
+    '甲申': '泉中水', '乙酉': '泉中水',
+    '丙戌': '屋上土', '丁亥': '屋上土',
+    '戊子': '霹雳火', '己丑': '霹雳火',
+    '庚寅': '松柏木', '辛卯': '松柏木',
+    '壬辰': '长流水', '癸巳': '长流水',
+    '甲午': '砂中金', '乙未': '砂中金',
+    '丙申': '山下火', '丁酉': '山下火',
+    '戊戌': '平地木', '己亥': '平地木',
+    '庚子': '壁上土', '辛丑': '壁上土',
+    '壬寅': '金箔金', '癸卯': '金箔金',
+    '甲辰': '覆灯火', '乙巳': '覆灯火',
+    '丙午': '天河水', '丁未': '天河水',
+    '戊申': '大驿土', '己酉': '大驿土',
+    '庚戌': '钗钏金', '辛亥': '钗钏金',
+    '壬子': '桑柘木', '癸丑': '桑柘木',
+    '甲寅': '大溪水', '乙卯': '大溪水',
+    '丙辰': '砂中土', '丁巳': '砂中土',
+    '戊午': '天上火', '己未': '天上火',
+    '庚申': '石榴木', '辛酉': '石榴木',
+    '壬戌': '大海水', '癸亥': '大海水'
+};
+
+// ===== 神煞系统 =====
+// 天乙贵人查法：以日干查
+const TIANYI_GUIREN = {
+    '甲': ['丑', '未'], '戊': ['丑', '未'],
+    '乙': ['子', '申'], '己': ['子', '申'],
+    '丙': ['亥', '酉'], '丁': ['亥', '酉'],
+    '庚': ['丑', '未'], '辛': ['寅', '午'],
+    '壬': ['卯', '巳'], '癸': ['卯', '巳']
+};
+
+// 文昌贵人：以日干查
+const WENCHANG = {
+    '甲': '巳', '乙': '午', '丙': '申', '丁': '酉',
+    '戊': '申', '己': '酉', '庚': '亥', '辛': '子',
+    '壬': '寅', '癸': '卯'
+};
+
+// 驿马：以年支或日支查
+const YIMA = {
+    '寅': '申', '午': '申', '戌': '申',
+    '申': '寅', '子': '寅', '辰': '寅',
+    '巳': '亥', '酉': '亥', '丑': '亥',
+    '亥': '巳', '卯': '巳', '未': '巳'
+};
+
+// 桃花（咸池）：以年支或日支查
+const TAOHUA = {
+    '寅': '卯', '午': '卯', '戌': '卯',
+    '申': '酉', '子': '酉', '辰': '酉',
+    '巳': '午', '酉': '午', '丑': '午',
+    '亥': '子', '卯': '子', '未': '子'
+};
+
+// 华盖：以年支查
+const HUAGAI = {
+    '寅': '戌', '午': '戌', '戌': '戌',
+    '申': '辰', '子': '辰', '辰': '辰',
+    '巳': '丑', '酉': '丑', '丑': '丑',
+    '亥': '未', '卯': '未', '未': '未'
+};
+
+// 将星：以年支查
+const JIANGXING = {
+    '寅': '午', '午': '午', '戌': '午',
+    '申': '子', '子': '子', '辰': '子',
+    '巳': '酉', '酉': '酉', '丑': '酉',
+    '亥': '卯', '卯': '卯', '未': '卯'
+};
+
+// 羊刃：以日干查
+const YANGREN = {
+    '甲': '卯', '乙': '寅', '丙': '午', '丁': '巳',
+    '戊': '午', '己': '巳', '庚': '酉', '辛': '申',
+    '壬': '子', '癸': '亥'
+};
+
+// 禄神：以日干查
+const LUSHEN = {
+    '甲': '寅', '乙': '卯', '丙': '巳', '丁': '午',
+    '戊': '巳', '己': '午', '庚': '申', '辛': '酉',
+    '壬': '亥', '癸': '子'
+};
+
+// ===== 地支关系 =====
+// 地支六合
+const DIZHI_LIUHE = {
+    '子': '丑', '丑': '子',
+    '寅': '亥', '亥': '寅',
+    '卯': '戌', '戌': '卯',
+    '辰': '酉', '酉': '辰',
+    '巳': '申', '申': '巳',
+    '午': '未', '未': '午'
+};
+
+// 地支三合局
+const DIZHI_SANHE = {
+    '申子辰': '水局',
+    '寅午戌': '火局',
+    '巳酉丑': '金局',
+    '亥卯未': '木局'
+};
+
+// 地支三会局
+const DIZHI_SANHUI = {
+    '寅卯辰': '木局',
+    '巳午未': '火局',
+    '申酉戌': '金局',
+    '亥子丑': '水局'
+};
+
+// 地支相冲
+const DIZHI_CHONG = {
+    '子': '午', '午': '子',
+    '丑': '未', '未': '丑',
+    '寅': '申', '申': '寅',
+    '卯': '酉', '酉': '卯',
+    '辰': '戌', '戌': '辰',
+    '巳': '亥', '亥': '巳'
+};
+
+// 地支相害
+const DIZHI_HAI = {
+    '子': '未', '未': '子',
+    '丑': '午', '午': '丑',
+    '寅': '巳', '巳': '寅',
+    '卯': '辰', '辰': '卯',
+    '申': '亥', '亥': '申',
+    '酉': '戌', '戌': '酉'
+};
+
+// 地支相刑
+const DIZHI_XING = {
+    '寅巳申': '无恩之刑',
+    '丑戌未': '恃势之刑',
+    '子卯': '无礼之刑',
+    '辰辰': '自刑',
+    '午午': '自刑',
+    '酉酉': '自刑',
+    '亥亥': '自刑'
+};
+
 // 西方星座
 const ZODIAC_SIGNS = [
     { name: '摩羯座', emoji: '♑', start: [1, 1], end: [1, 19] },
@@ -260,6 +465,292 @@ const LUCKY_DATA = {
         '水': '荷花、梅花'
     }
 };
+
+// ===== 命理计算函数 =====
+
+/**
+ * 计算十神
+ */
+function calculateShiShen(dayGan, targetGan) {
+    const dayIndex = TIANGAN.indexOf(dayGan);
+    const targetIndex = TIANGAN.indexOf(targetGan);
+    const diff = (targetIndex - dayIndex + 10) % 10;
+    return SHISHEN_RELATION[diff];
+}
+
+/**
+ * 获取地支藏干的十神
+ */
+function getZhiCangGanShiShen(dayGan, zhi) {
+    const cangGan = DIZHI_CANGGAN[zhi] || [];
+    return cangGan.map(gan => ({
+        gan: gan,
+        shishen: calculateShiShen(dayGan, gan)
+    }));
+}
+
+/**
+ * 分析八字十神
+ */
+function analyzeShiShen(bazi, dayGan) {
+    const result = {
+        year: null,
+        month: null,
+        day: null,
+        hour: null,
+        canggan: [],
+        summary: {}
+    };
+    
+    // 初始化十神统计
+    SHISHEN_NAMES.forEach(name => {
+        result.summary[name] = 0;
+    });
+    
+    // 年柱十神
+    if (bazi[0]) {
+        result.year = {
+            gan: calculateShiShen(dayGan, bazi[0].gan),
+            zhi: getZhiCangGanShiShen(dayGan, bazi[0].zhi)
+        };
+        result.summary[result.year.gan]++;
+        result.year.zhi.forEach(item => result.summary[item.shishen]++);
+    }
+    
+    // 月柱十神
+    if (bazi[1]) {
+        result.month = {
+            gan: calculateShiShen(dayGan, bazi[1].gan),
+            zhi: getZhiCangGanShiShen(dayGan, bazi[1].zhi)
+        };
+        result.summary[result.month.gan]++;
+        result.month.zhi.forEach(item => result.summary[item.shishen]++);
+    }
+    
+    // 日柱（日干为命主本身，地支为配偶宫）
+    if (bazi[2]) {
+        result.day = {
+            gan: '日主',
+            zhi: getZhiCangGanShiShen(dayGan, bazi[2].zhi)
+        };
+        result.day.zhi.forEach(item => result.summary[item.shishen]++);
+    }
+    
+    // 时柱十神
+    if (bazi[3]) {
+        result.hour = {
+            gan: calculateShiShen(dayGan, bazi[3].gan),
+            zhi: getZhiCangGanShiShen(dayGan, bazi[3].zhi)
+        };
+        result.summary[result.hour.gan]++;
+        result.hour.zhi.forEach(item => result.summary[item.shishen]++);
+    }
+    
+    return result;
+}
+
+/**
+ * 获取纳音五行
+ */
+function getNaYin(gan, zhi) {
+    const ganzhi = gan + zhi;
+    return NAYIN[ganzhi] || '未知';
+}
+
+/**
+ * 分析四柱纳音
+ */
+function analyzeNaYin(bazi) {
+    return bazi.map(pillar => {
+        if (!pillar) return null;
+        return getNaYin(pillar.gan, pillar.zhi);
+    });
+}
+
+/**
+ * 分析神煞
+ */
+function analyzeShenSha(bazi, dayGan) {
+    const result = [];
+    const allZhi = bazi.filter(p => p).map(p => p.zhi);
+    const yearZhi = bazi[0]?.zhi;
+    const dayZhi = bazi[2]?.zhi;
+    
+    // 天乙贵人
+    const tianyiZhi = TIANYI_GUIREN[dayGan] || [];
+    allZhi.forEach(zhi => {
+        if (tianyiZhi.includes(zhi)) {
+            result.push({ name: '天乙贵人', emoji: '🌟', zhi: zhi, desc: '逢凶化吉，贵人相助' });
+        }
+    });
+    
+    // 文昌贵人
+    const wenchangZhi = WENCHANG[dayGan];
+    if (allZhi.includes(wenchangZhi)) {
+        result.push({ name: '文昌贵人', emoji: '📖', zhi: wenchangZhi, desc: '聪明好学，利于考试' });
+    }
+    
+    // 驿马
+    if (yearZhi) {
+        const yimaZhi = YIMA[yearZhi];
+        if (allZhi.includes(yimaZhi)) {
+            result.push({ name: '驿马', emoji: '🐎', zhi: yimaZhi, desc: '奔波劳碌，利于外出' });
+        }
+    }
+    
+    // 桃花
+    if (yearZhi) {
+        const taohuaZhi = TAOHUA[yearZhi];
+        if (allZhi.includes(taohuaZhi)) {
+            result.push({ name: '桃花', emoji: '🌸', zhi: taohuaZhi, desc: '人缘好，异性缘旺' });
+        }
+    }
+    
+    // 华盖
+    if (yearZhi) {
+        const huagaiZhi = HUAGAI[yearZhi];
+        if (allZhi.includes(huagaiZhi)) {
+            result.push({ name: '华盖', emoji: '🎭', zhi: huagaiZhi, desc: '聪明孤傲，利于艺术宗教' });
+        }
+    }
+    
+    // 将星
+    if (yearZhi) {
+        const jiangxingZhi = JIANGXING[yearZhi];
+        if (allZhi.includes(jiangxingZhi)) {
+            result.push({ name: '将星', emoji: '⭐', zhi: jiangxingZhi, desc: '有领导才能，利于仕途' });
+        }
+    }
+    
+    // 禄神
+    const lushenZhi = LUSHEN[dayGan];
+    if (allZhi.includes(lushenZhi)) {
+        result.push({ name: '禄神', emoji: '💎', zhi: lushenZhi, desc: '衣食无忧，福禄双全' });
+    }
+    
+    // 羊刃
+    const yangrenZhi = YANGREN[dayGan];
+    if (allZhi.includes(yangrenZhi)) {
+        result.push({ name: '羊刃', emoji: '🔪', zhi: yangrenZhi, desc: '性格刚烈，需防意外' });
+    }
+    
+    return result;
+}
+
+/**
+ * 分析地支关系
+ */
+function analyzeDiZhiRelation(bazi) {
+    const result = {
+        liuhe: [],   // 六合
+        sanhe: [],   // 三合
+        chong: [],   // 相冲
+        hai: [],     // 相害
+        xing: []     // 相刑
+    };
+    
+    const allZhi = bazi.filter(p => p).map(p => p.zhi);
+    
+    // 检查六合
+    for (let i = 0; i < allZhi.length; i++) {
+        for (let j = i + 1; j < allZhi.length; j++) {
+            if (DIZHI_LIUHE[allZhi[i]] === allZhi[j]) {
+                result.liuhe.push({ zhi1: allZhi[i], zhi2: allZhi[j], desc: '六合' });
+            }
+        }
+    }
+    
+    // 检查三合
+    const zhiStr = allZhi.sort().join('');
+    for (const [key, value] of Object.entries(DIZHI_SANHE)) {
+        const sanheZhi = key.split('');
+        const matches = sanheZhi.filter(z => allZhi.includes(z));
+        if (matches.length >= 2) {
+            result.sanhe.push({ zhi: matches, type: value, full: matches.length === 3 });
+        }
+    }
+    
+    // 检查相冲
+    for (let i = 0; i < allZhi.length; i++) {
+        for (let j = i + 1; j < allZhi.length; j++) {
+            if (DIZHI_CHONG[allZhi[i]] === allZhi[j]) {
+                result.chong.push({ zhi1: allZhi[i], zhi2: allZhi[j], desc: '相冲' });
+            }
+        }
+    }
+    
+    // 检查相害
+    for (let i = 0; i < allZhi.length; i++) {
+        for (let j = i + 1; j < allZhi.length; j++) {
+            if (DIZHI_HAI[allZhi[i]] === allZhi[j]) {
+                result.hai.push({ zhi1: allZhi[i], zhi2: allZhi[j], desc: '相害' });
+            }
+        }
+    }
+    
+    return result;
+}
+
+/**
+ * 计算大运
+ */
+function calculateDaYun(year, month, day, gender, bazi) {
+    const result = [];
+    const yearGan = bazi[0]?.gan;
+    const monthGan = bazi[1]?.gan;
+    const monthZhi = bazi[1]?.zhi;
+    
+    if (!yearGan || !monthGan || !monthZhi) return result;
+    
+    // 判断顺逆
+    // 阳年男命、阴年女命顺行；阴年男命、阳年女命逆行
+    const yearGanIndex = TIANGAN.indexOf(yearGan);
+    const isYangYear = yearGanIndex % 2 === 0;
+    const isMale = gender === 'male';
+    const isShun = (isYangYear && isMale) || (!isYangYear && !isMale);
+    
+    // 计算起运年龄（简化：统一使用8岁起运）
+    const startAge = 8;
+    
+    // 生成10步大运
+    let ganIndex = TIANGAN.indexOf(monthGan);
+    let zhiIndex = DIZHI.indexOf(monthZhi);
+    
+    for (let i = 0; i < 10; i++) {
+        if (isShun) {
+            ganIndex = (ganIndex + 1) % 10;
+            zhiIndex = (zhiIndex + 1) % 12;
+        } else {
+            ganIndex = (ganIndex - 1 + 10) % 10;
+            zhiIndex = (zhiIndex - 1 + 12) % 12;
+        }
+        
+        const age = startAge + i * 10;
+        result.push({
+            gan: TIANGAN[ganIndex],
+            zhi: DIZHI[zhiIndex],
+            startAge: age,
+            endAge: age + 9,
+            nayin: getNaYin(TIANGAN[ganIndex], DIZHI[zhiIndex])
+        });
+    }
+    
+    return result;
+}
+
+/**
+ * 获取当前流年
+ */
+function getCurrentLiuNian() {
+    const currentYear = new Date().getFullYear();
+    const ganZhi = getYearGanZhi(currentYear);
+    return {
+        year: currentYear,
+        gan: ganZhi.gan,
+        zhi: ganZhi.zhi,
+        nayin: getNaYin(ganZhi.gan, ganZhi.zhi)
+    };
+}
 
 // ===== 工具函数 =====
 
@@ -620,6 +1111,25 @@ function calculateBazi(year, month, day, hour, gender) {
     
     // 获取日主
     const dayMaster = getDayMasterElement(dayPillar.gan);
+    const dayGan = dayPillar.gan;
+    
+    // 十神分析
+    const shishenAnalysis = analyzeShiShen(bazi, dayGan);
+    
+    // 纳音分析
+    const nayinAnalysis = analyzeNaYin(bazi);
+    
+    // 神煞分析
+    const shenshaAnalysis = analyzeShenSha(bazi, dayGan);
+    
+    // 地支关系分析
+    const dizhiRelation = analyzeDiZhiRelation(bazi);
+    
+    // 大运计算
+    const dayun = calculateDaYun(year, month, day, gender, bazi);
+    
+    // 流年
+    const liunian = getCurrentLiuNian();
     
     // 生成命理解读
     const fortuneReading = generateFortuneReading(dayMaster, wuxingAnalysis);
@@ -637,6 +1147,13 @@ function calculateBazi(year, month, day, hour, gender) {
         wuxingCount,
         wuxingAnalysis,
         dayMaster,
+        dayGan,
+        shishenAnalysis,
+        nayinAnalysis,
+        shenshaAnalysis,
+        dizhiRelation,
+        dayun,
+        liunian,
         fortuneReading,
         luckyAdvice,
         dimensions,
@@ -648,14 +1165,23 @@ function calculateBazi(year, month, day, hour, gender) {
  * 显示结果
  */
 function displayResult(result) {
-    // 显示八字命盘
-    displayBazi(result.bazi);
+    // 显示八字命盘（含纳音）
+    displayBazi(result.bazi, result.nayinAnalysis);
     
     // 显示生肖星座
     displayZodiac(result.shengxiao, result.zodiac);
     
+    // 显示十神分析
+    displayShiShen(result.shishenAnalysis, result.bazi, result.dayGan);
+    
     // 显示五行分析（罗盘）
     displayWuXing(result.wuxingCount, result.wuxingAnalysis, result.dayMaster);
+    
+    // 显示神煞分析
+    displayShenSha(result.shenshaAnalysis, result.dizhiRelation);
+    
+    // 显示大运流年
+    displayDaYun(result.dayun, result.liunian, result.dayGan);
     
     // 显示多维度分析
     displayDimensionAnalysis(result.dimensions);
@@ -681,7 +1207,7 @@ function displayResult(result) {
 /**
  * 显示八字命盘
  */
-function displayBazi(bazi) {
+function displayBazi(bazi, nayinAnalysis) {
     const labels = ['年柱', '月柱', '日柱', '时柱'];
     const grid = document.getElementById('baziGrid');
     
@@ -693,12 +1219,14 @@ function displayBazi(bazi) {
                     <div class="pillar-tiangan">-</div>
                     <div class="pillar-dizhi">-</div>
                     <div class="pillar-wuxing">未知</div>
+                    <div class="pillar-nayin">-</div>
                 </div>
             `;
         }
         
         const ganWuxing = TIANGAN_WUXING[pillar.gan];
         const zhiWuxing = DIZHI_WUXING[pillar.zhi];
+        const nayin = nayinAnalysis ? nayinAnalysis[index] : '';
         
         return `
             <div class="bazi-pillar">
@@ -709,9 +1237,191 @@ function displayBazi(bazi) {
                     <span class="${WUXING_CLASS[ganWuxing]}">${ganWuxing}</span>
                     <span class="${WUXING_CLASS[zhiWuxing]}">${zhiWuxing}</span>
                 </div>
+                <div class="pillar-nayin">${nayin || ''}</div>
             </div>
         `;
     }).join('');
+}
+
+/**
+ * 显示十神分析
+ */
+function displayShiShen(shishenAnalysis, bazi, dayGan) {
+    const container = document.getElementById('shishenAnalysis');
+    const labels = ['年柱', '月柱', '日柱', '时柱'];
+    const pillars = [shishenAnalysis.year, shishenAnalysis.month, shishenAnalysis.day, shishenAnalysis.hour];
+    
+    // 十神命盘
+    const gridHtml = `
+        <div class="shishen-grid">
+            ${pillars.map((pillar, index) => {
+                if (!pillar) {
+                    return `
+                        <div class="shishen-pillar">
+                            <div class="shishen-label">${labels[index]}</div>
+                            <div class="shishen-gan">-</div>
+                            <div class="shishen-zhi">-</div>
+                        </div>
+                    `;
+                }
+                
+                const ganShishen = pillar.gan;
+                const ganDesc = SHISHEN_DESC[ganShishen] || { emoji: '', meaning: '' };
+                const zhiCanggan = pillar.zhi || [];
+                
+                return `
+                    <div class="shishen-pillar">
+                        <div class="shishen-label">${labels[index]}</div>
+                        <div class="shishen-gan">
+                            <span class="shishen-name">${ganShishen}</span>
+                            <span class="shishen-emoji">${ganDesc.emoji || ''}</span>
+                        </div>
+                        <div class="shishen-zhi">
+                            ${zhiCanggan.map(item => `
+                                <span class="canggan-item" title="${item.shishen}">${item.gan}(${item.shishen.substring(0,1)})</span>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('')}
+        </div>
+    `;
+    
+    // 十神统计
+    const summary = shishenAnalysis.summary;
+    const sortedShishen = Object.entries(summary)
+        .filter(([_, count]) => count > 0)
+        .sort((a, b) => b[1] - a[1]);
+    
+    const summaryHtml = `
+        <div class="shishen-summary">
+            <h4>十神分布</h4>
+            <div class="shishen-tags">
+                ${sortedShishen.map(([name, count]) => {
+                    const desc = SHISHEN_DESC[name] || {};
+                    return `
+                        <span class="shishen-tag" title="${desc.meaning || ''}">
+                            ${desc.emoji || ''} ${name} ×${count}
+                        </span>
+                    `;
+                }).join('')}
+            </div>
+            ${sortedShishen.length > 0 ? `
+                <p class="shishen-analysis-text">
+                    命局以<strong>${sortedShishen[0][0]}</strong>为主，${SHISHEN_DESC[sortedShishen[0][0]]?.trait || ''}
+                </p>
+            ` : ''}
+        </div>
+    `;
+    
+    container.innerHTML = gridHtml + summaryHtml;
+}
+
+/**
+ * 显示神煞分析
+ */
+function displayShenSha(shenshaAnalysis, dizhiRelation) {
+    const container = document.getElementById('shenshaAnalysis');
+    
+    // 神煞列表
+    const shenshaHtml = shenshaAnalysis.length > 0 ? `
+        <div class="shensha-list">
+            ${shenshaAnalysis.map(item => `
+                <div class="shensha-item">
+                    <span class="shensha-emoji">${item.emoji}</span>
+                    <div class="shensha-info">
+                        <span class="shensha-name">${item.name}</span>
+                        <span class="shensha-zhi">(${item.zhi})</span>
+                    </div>
+                    <span class="shensha-desc">${item.desc}</span>
+                </div>
+            `).join('')}
+        </div>
+    ` : '<p class="no-shensha">命局中无明显神煞</p>';
+    
+    // 地支关系
+    let relationHtml = '<div class="dizhi-relation">';
+    
+    if (dizhiRelation.liuhe.length > 0) {
+        relationHtml += `
+            <div class="relation-item good">
+                <span class="relation-icon">💑</span>
+                <span class="relation-name">六合</span>
+                <span class="relation-detail">${dizhiRelation.liuhe.map(r => `${r.zhi1}${r.zhi2}`).join('、')}</span>
+            </div>
+        `;
+    }
+    
+    if (dizhiRelation.sanhe.length > 0) {
+        relationHtml += `
+            <div class="relation-item good">
+                <span class="relation-icon">🤝</span>
+                <span class="relation-name">三合</span>
+                <span class="relation-detail">${dizhiRelation.sanhe.map(r => `${r.zhi.join('')}(${r.type}${r.full ? '全' : '半'})`).join('、')}</span>
+            </div>
+        `;
+    }
+    
+    if (dizhiRelation.chong.length > 0) {
+        relationHtml += `
+            <div class="relation-item bad">
+                <span class="relation-icon">⚡</span>
+                <span class="relation-name">相冲</span>
+                <span class="relation-detail">${dizhiRelation.chong.map(r => `${r.zhi1}${r.zhi2}`).join('、')}</span>
+            </div>
+        `;
+    }
+    
+    if (dizhiRelation.hai.length > 0) {
+        relationHtml += `
+            <div class="relation-item bad">
+                <span class="relation-icon">💔</span>
+                <span class="relation-name">相害</span>
+                <span class="relation-detail">${dizhiRelation.hai.map(r => `${r.zhi1}${r.zhi2}`).join('、')}</span>
+            </div>
+        `;
+    }
+    
+    relationHtml += '</div>';
+    
+    container.innerHTML = shenshaHtml + relationHtml;
+}
+
+/**
+ * 显示大运流年
+ */
+function displayDaYun(dayun, liunian, dayGan) {
+    const container = document.getElementById('dayunAnalysis');
+    
+    // 当前流年
+    const liunianHtml = `
+        <div class="liunian-section">
+            <h4>📅 ${liunian.year}年流年</h4>
+            <div class="liunian-info">
+                <span class="liunian-ganzhi">${liunian.gan}${liunian.zhi}年</span>
+                <span class="liunian-nayin">${liunian.nayin}</span>
+                <span class="liunian-shishen">${calculateShiShen(dayGan, liunian.gan)}</span>
+            </div>
+        </div>
+    `;
+    
+    // 大运列表
+    const dayunHtml = `
+        <div class="dayun-section">
+            <h4>🌊 十步大运</h4>
+            <div class="dayun-list">
+                ${dayun.map((dy, index) => `
+                    <div class="dayun-item ${index === 0 ? 'current' : ''}">
+                        <div class="dayun-age">${dy.startAge}-${dy.endAge}岁</div>
+                        <div class="dayun-ganzhi">${dy.gan}${dy.zhi}</div>
+                        <div class="dayun-nayin">${dy.nayin}</div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `;
+    
+    container.innerHTML = liunianHtml + dayunHtml;
 }
 
 /**
