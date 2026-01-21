@@ -445,54 +445,357 @@ body {
     color: var(--text-secondary);
 }
 
-/* 五行分析 */
+/* 五行罗盘分析 */
 .wuxing-analysis {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-md);
+    align-items: center;
+    gap: var(--spacing-lg);
 }
 
-.wuxing-chart {
+/* 罗盘容器 */
+.luopan-container {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    margin: 0 auto;
+}
+
+/* 罗盘外圈 */
+.luopan-outer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: conic-gradient(
+        from 0deg,
+        rgba(34, 139, 34, 0.3) 0deg 72deg,
+        rgba(220, 20, 60, 0.3) 72deg 144deg,
+        rgba(218, 165, 32, 0.3) 144deg 216deg,
+        rgba(192, 192, 192, 0.3) 216deg 288deg,
+        rgba(30, 144, 255, 0.3) 288deg 360deg
+    );
+    border: 3px solid var(--primary-gold);
+    box-shadow: 
+        0 0 30px rgba(212, 175, 55, 0.3),
+        inset 0 0 50px rgba(0, 0, 0, 0.5);
+    animation: luopan-glow 4s ease-in-out infinite;
+}
+
+@keyframes luopan-glow {
+    0%, 100% { box-shadow: 0 0 30px rgba(212, 175, 55, 0.3), inset 0 0 50px rgba(0, 0, 0, 0.5); }
+    50% { box-shadow: 0 0 50px rgba(212, 175, 55, 0.5), inset 0 0 50px rgba(0, 0, 0, 0.5); }
+}
+
+/* 罗盘中圈 */
+.luopan-middle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(20, 15, 25, 0.9) 0%, rgba(10, 10, 18, 0.95) 100%);
+    border: 2px solid rgba(212, 175, 55, 0.5);
     display: flex;
-    justify-content: space-around;
-    align-items: flex-end;
-    height: 150px;
-    padding: var(--spacing-sm);
-    background: rgba(10, 10, 18, 0.5);
-    border-radius: var(--radius-sm);
+    align-items: center;
+    justify-content: center;
 }
 
-.wuxing-bar {
+/* 罗盘中心太极 */
+.luopan-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-gold), var(--accent-gold));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+    animation: rotate 30s linear infinite;
+}
+
+/* 五行元素位置 */
+.wuxing-element {
+    position: absolute;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--spacing-xs);
-    width: 60px;
+    gap: 4px;
+    transition: all 0.3s ease;
+    cursor: default;
 }
 
-.bar {
-    width: 40px;
-    border-radius: 4px 4px 0 0;
-    transition: height 0.8s ease-out;
-    position: relative;
+.wuxing-element:hover {
+    transform: scale(1.15);
 }
 
-.bar::after {
-    content: attr(data-count);
-    position: absolute;
-    top: -25px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 0.9rem;
-    color: var(--text-primary);
+.wuxing-element.wood { top: 5%; left: 50%; transform: translateX(-50%); }
+.wuxing-element.fire { top: 30%; right: 5%; }
+.wuxing-element.earth { bottom: 15%; right: 15%; }
+.wuxing-element.metal { bottom: 15%; left: 15%; }
+.wuxing-element.water { top: 30%; left: 5%; }
+
+.wuxing-element:hover.wood { transform: translateX(-50%) scale(1.15); }
+
+.element-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
     font-weight: bold;
+    border: 2px solid;
+    transition: all 0.3s ease;
 }
 
-.bar.wood { background: linear-gradient(to top, var(--wood-color), #32CD32); }
-.bar.fire { background: linear-gradient(to top, var(--fire-color), #FF6347); }
-.bar.earth { background: linear-gradient(to top, var(--earth-color), #FFD700); }
-.bar.metal { background: linear-gradient(to top, var(--metal-color), #E8E8E8); }
-.bar.water { background: linear-gradient(to top, var(--water-color), #00BFFF); }
+.element-icon.wood { 
+    background: rgba(34, 139, 34, 0.3); 
+    border-color: var(--wood-color);
+    color: var(--wood-color);
+}
+.element-icon.fire { 
+    background: rgba(220, 20, 60, 0.3); 
+    border-color: var(--fire-color);
+    color: var(--fire-color);
+}
+.element-icon.earth { 
+    background: rgba(218, 165, 32, 0.3); 
+    border-color: var(--earth-color);
+    color: var(--earth-color);
+}
+.element-icon.metal { 
+    background: rgba(192, 192, 192, 0.3); 
+    border-color: var(--metal-color);
+    color: var(--metal-color);
+}
+.element-icon.water { 
+    background: rgba(30, 144, 255, 0.3); 
+    border-color: var(--water-color);
+    color: var(--water-color);
+}
+
+.element-count {
+    font-family: var(--font-decorative);
+    font-size: 1.1rem;
+    color: var(--text-primary);
+}
+
+.element-name {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+/* 五行强弱指示条 */
+.wuxing-strength-bar {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.strength-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.strength-label {
+    width: 40px;
+    font-family: var(--font-decorative);
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.strength-bar-container {
+    flex: 1;
+    height: 12px;
+    background: rgba(10, 10, 18, 0.8);
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.strength-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 1s ease-out;
+}
+
+.strength-bar-fill.wood { background: linear-gradient(90deg, var(--wood-color), #32CD32); }
+.strength-bar-fill.fire { background: linear-gradient(90deg, var(--fire-color), #FF6347); }
+.strength-bar-fill.earth { background: linear-gradient(90deg, var(--earth-color), #FFD700); }
+.strength-bar-fill.metal { background: linear-gradient(90deg, var(--metal-color), #E8E8E8); }
+.strength-bar-fill.water { background: linear-gradient(90deg, var(--water-color), #00BFFF); }
+
+.strength-value {
+    width: 30px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    text-align: right;
+}
+
+/* 多维命盘分析 */
+.dimension-analysis {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+/* 雷达图容器 */
+.radar-container {
+    display: flex;
+    justify-content: center;
+    padding: var(--spacing-md);
+}
+
+.radar-chart {
+    position: relative;
+    width: 280px;
+    height: 280px;
+}
+
+.radar-bg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.radar-bg:nth-child(1) { width: 100%; height: 100%; }
+.radar-bg:nth-child(2) { width: 75%; height: 75%; }
+.radar-bg:nth-child(3) { width: 50%; height: 50%; }
+.radar-bg:nth-child(4) { width: 25%; height: 25%; }
+
+.radar-axis {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 50%;
+    height: 1px;
+    background: rgba(212, 175, 55, 0.2);
+    transform-origin: left center;
+}
+
+.radar-data {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+}
+
+.radar-point {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: var(--accent-gold);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+    z-index: 2;
+}
+
+.radar-label {
+    position: absolute;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+/* 维度详情网格 */
+.dimension-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--spacing-sm);
+}
+
+.dimension-item {
+    background: linear-gradient(135deg, rgba(139, 0, 0, 0.2), rgba(20, 15, 25, 0.6));
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: var(--radius-sm);
+    padding: var(--spacing-sm);
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.dimension-item:hover {
+    border-color: var(--primary-gold);
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px rgba(212, 175, 55, 0.2);
+}
+
+.dimension-icon {
+    font-size: 1.8rem;
+    margin-bottom: var(--spacing-xs);
+}
+
+.dimension-name {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.dimension-score {
+    font-family: var(--font-decorative);
+    font-size: 1.5rem;
+    color: var(--accent-gold);
+}
+
+.dimension-level {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 4px;
+    display: inline-block;
+}
+
+.level-high { background: rgba(34, 139, 34, 0.3); color: var(--wood-color); }
+.level-medium { background: rgba(218, 165, 32, 0.3); color: var(--earth-color); }
+.level-low { background: rgba(220, 20, 60, 0.3); color: var(--fire-color); }
+
+/* 命盘总评 */
+.overall-assessment {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(139, 0, 0, 0.1));
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
+    text-align: center;
+}
+
+.overall-title {
+    font-family: var(--font-decorative);
+    font-size: 1.3rem;
+    color: var(--primary-gold);
+    margin-bottom: var(--spacing-sm);
+}
+
+.overall-score {
+    font-family: var(--font-decorative);
+    font-size: 3rem;
+    background: linear-gradient(135deg, var(--primary-gold), var(--accent-gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.overall-desc {
+    color: var(--text-secondary);
+    margin-top: var(--spacing-xs);
+    font-size: 0.95rem;
+}
 
 .wuxing-label {
     font-family: var(--font-decorative);

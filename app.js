@@ -627,6 +627,9 @@ function calculateBazi(year, month, day, hour, gender) {
     // 生成开运建议
     const luckyAdvice = generateLuckyAdvice(dayMaster, wuxingAnalysis);
     
+    // 计算多维度分析
+    const dimensions = calculateDimensions(bazi, wuxingCount, wuxingAnalysis, dayMaster, gender);
+    
     return {
         bazi,
         shengxiao,
@@ -636,6 +639,7 @@ function calculateBazi(year, month, day, hour, gender) {
         dayMaster,
         fortuneReading,
         luckyAdvice,
+        dimensions,
         gender
     };
 }
@@ -650,8 +654,11 @@ function displayResult(result) {
     // 显示生肖星座
     displayZodiac(result.shengxiao, result.zodiac);
     
-    // 显示五行分析
+    // 显示五行分析（罗盘）
     displayWuXing(result.wuxingCount, result.wuxingAnalysis, result.dayMaster);
+    
+    // 显示多维度分析
+    displayDimensionAnalysis(result.dimensions);
     
     // 显示命理解读
     displayFortuneReading(result.fortuneReading);
@@ -736,26 +743,44 @@ function displayZodiac(shengxiao, zodiac) {
  */
 function displayWuXing(wuxingCount, wuxingAnalysis, dayMaster) {
     const container = document.getElementById('wuxingAnalysis');
+    const total = Object.values(wuxingCount).reduce((a, b) => a + b, 0);
     const maxCount = Math.max(...Object.values(wuxingCount), 1);
     
     const elements = [
-        { name: '木', class: 'wood', emoji: '🌳' },
-        { name: '火', class: 'fire', emoji: '🔥' },
-        { name: '土', class: 'earth', emoji: '🏔️' },
-        { name: '金', class: 'metal', emoji: '🪙' },
-        { name: '水', class: 'water', emoji: '💧' }
+        { name: '木', class: 'wood', char: '木' },
+        { name: '火', class: 'fire', char: '火' },
+        { name: '土', class: 'earth', char: '土' },
+        { name: '金', class: 'metal', char: '金' },
+        { name: '水', class: 'water', char: '水' }
     ];
     
-    // 五行图表
-    const chartHtml = `
-        <div class="wuxing-chart">
+    // 罗盘HTML
+    const luopanHtml = `
+        <div class="luopan-container">
+            <div class="luopan-outer"></div>
+            <div class="luopan-middle"></div>
+            <div class="luopan-center">☯</div>
             ${elements.map(el => `
-                <div class="wuxing-bar">
-                    <div class="bar ${el.class}" 
-                         style="height: ${(wuxingCount[el.name] / maxCount) * 100}px"
-                         data-count="${wuxingCount[el.name]}">
+                <div class="wuxing-element ${el.class}">
+                    <div class="element-icon ${el.class}">${el.char}</div>
+                    <span class="element-count">${wuxingCount[el.name]}</span>
+                </div>
+            `).join('')}
+        </div>
+    `;
+    
+    // 五行强度条
+    const strengthHtml = `
+        <div class="wuxing-strength-bar">
+            ${elements.map(el => `
+                <div class="strength-item">
+                    <span class="strength-label" style="color: var(--${el.class}-color)">${el.char}</span>
+                    <div class="strength-bar-container">
+                        <div class="strength-bar-fill ${el.class}" 
+                             style="width: ${total > 0 ? (wuxingCount[el.name] / total) * 100 : 0}%">
+                        </div>
                     </div>
-                    <span class="wuxing-label">${el.emoji} ${el.name}</span>
+                    <span class="strength-value">${wuxingCount[el.name]}</span>
                 </div>
             `).join('')}
         </div>
@@ -783,7 +808,157 @@ function displayWuXing(wuxingCount, wuxingAnalysis, dayMaster) {
         </div>
     `;
     
-    container.innerHTML = chartHtml + summaryHtml;
+    container.innerHTML = luopanHtml + strengthHtml + summaryHtml;
+}
+
+/**
+ * 计算多维度命盘分析
+ */
+function calculateDimensions(bazi, wuxingCount, wuxingAnalysis, dayMaster, gender) {
+    // 基于五行和八字计算各维度得分
+    const total = Object.values(wuxingCount).reduce((a, b) => a + b, 0);
+    
+    // 计算各维度得分（0-100）
+    const dimensions = {
+        career: calculateCareerScore(wuxingCount, dayMaster),
+        wealth: calculateWealthScore(wuxingCount, dayMaster),
+        health: calculateHealthScore(wuxingCount, wuxingAnalysis),
+        relationship: calculateRelationshipScore(wuxingCount, dayMaster, gender),
+        wisdom: calculateWisdomScore(wuxingCount, dayMaster),
+        fortune: calculateFortuneScore(wuxingCount, wuxingAnalysis)
+    };
+    
+    return dimensions;
+}
+
+function calculateCareerScore(wuxingCount, dayMaster) {
+    // 事业运：金水旺则利事业
+    let score = 50;
+    score += wuxingCount['金'] * 8;
+    score += wuxingCount['水'] * 6;
+    score += wuxingCount['木'] * 4;
+    if (dayMaster === '金' || dayMaster === '水') score += 10;
+    return Math.min(Math.max(score, 20), 95);
+}
+
+function calculateWealthScore(wuxingCount, dayMaster) {
+    // 财运：土金旺则利财
+    let score = 50;
+    score += wuxingCount['土'] * 8;
+    score += wuxingCount['金'] * 7;
+    score += wuxingCount['火'] * 3;
+    if (dayMaster === '土') score += 10;
+    return Math.min(Math.max(score, 20), 95);
+}
+
+function calculateHealthScore(wuxingCount, wuxingAnalysis) {
+    // 健康：五行平衡则健康
+    let score = 70;
+    score -= wuxingAnalysis.missing.length * 15;
+    score -= Math.abs(wuxingAnalysis.strong.length - wuxingAnalysis.weak.length) * 5;
+    const values = Object.values(wuxingCount);
+    const variance = values.reduce((acc, val) => acc + Math.pow(val - 1.6, 2), 0) / 5;
+    score -= variance * 5;
+    return Math.min(Math.max(score, 25), 95);
+}
+
+function calculateRelationshipScore(wuxingCount, dayMaster, gender) {
+    // 感情运：水木旺则利感情
+    let score = 50;
+    score += wuxingCount['水'] * 7;
+    score += wuxingCount['木'] * 6;
+    score += wuxingCount['火'] * 5;
+    if (dayMaster === '水' || dayMaster === '木') score += 8;
+    return Math.min(Math.max(score, 25), 95);
+}
+
+function calculateWisdomScore(wuxingCount, dayMaster) {
+    // 智慧：水木旺则智慧高
+    let score = 50;
+    score += wuxingCount['水'] * 10;
+    score += wuxingCount['木'] * 6;
+    score += wuxingCount['金'] * 4;
+    if (dayMaster === '水') score += 12;
+    return Math.min(Math.max(score, 30), 98);
+}
+
+function calculateFortuneScore(wuxingCount, wuxingAnalysis) {
+    // 总体运势：综合评估
+    let score = 60;
+    const total = Object.values(wuxingCount).reduce((a, b) => a + b, 0);
+    score -= wuxingAnalysis.missing.length * 10;
+    if (wuxingAnalysis.strong.length > 0 && wuxingAnalysis.weak.length > 0) {
+        score += 5; // 有强有弱说明有特点
+    }
+    score += Math.min(total, 8) * 2;
+    return Math.min(Math.max(score, 30), 95);
+}
+
+function getScoreLevel(score) {
+    if (score >= 80) return { text: '极佳', class: 'level-high' };
+    if (score >= 60) return { text: '良好', class: 'level-medium' };
+    return { text: '平稳', class: 'level-low' };
+}
+
+/**
+ * 显示多维度分析
+ */
+function displayDimensionAnalysis(dimensions) {
+    const container = document.getElementById('dimensionAnalysis');
+    
+    const dimensionInfo = [
+        { key: 'career', name: '事业运', icon: '💼' },
+        { key: 'wealth', name: '财富运', icon: '💰' },
+        { key: 'health', name: '健康运', icon: '❤️' },
+        { key: 'relationship', name: '感情运', icon: '💕' },
+        { key: 'wisdom', name: '智慧值', icon: '🧠' },
+        { key: 'fortune', name: '综合运', icon: '🌟' }
+    ];
+    
+    // 维度网格
+    const gridHtml = `
+        <div class="dimension-grid">
+            ${dimensionInfo.map(dim => {
+                const score = dimensions[dim.key];
+                const level = getScoreLevel(score);
+                return `
+                    <div class="dimension-item">
+                        <div class="dimension-icon">${dim.icon}</div>
+                        <div class="dimension-name">${dim.name}</div>
+                        <div class="dimension-score">${score}</div>
+                        <div class="dimension-level ${level.class}">${level.text}</div>
+                    </div>
+                `;
+            }).join('')}
+        </div>
+    `;
+    
+    // 计算总评分
+    const avgScore = Math.round(
+        Object.values(dimensions).reduce((a, b) => a + b, 0) / Object.keys(dimensions).length
+    );
+    const overallLevel = getScoreLevel(avgScore);
+    
+    let overallDesc = '';
+    if (avgScore >= 80) {
+        overallDesc = '命格上佳，诸事顺遂，贵人相助，前途光明';
+    } else if (avgScore >= 70) {
+        overallDesc = '命格良好，稳中求进，把握机遇，大有可为';
+    } else if (avgScore >= 60) {
+        overallDesc = '命格平稳，勤能补拙，脚踏实地，必有所成';
+    } else {
+        overallDesc = '命格需补，逆境磨炼，心态为上，否极泰来';
+    }
+    
+    const overallHtml = `
+        <div class="overall-assessment">
+            <div class="overall-title">🏆 命盘总评</div>
+            <div class="overall-score">${avgScore}分</div>
+            <div class="overall-desc">${overallDesc}</div>
+        </div>
+    `;
+    
+    container.innerHTML = gridHtml + overallHtml;
 }
 
 /**
