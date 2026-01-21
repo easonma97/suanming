@@ -1,0 +1,808 @@
+/**
+ * 玄机命理 - 八字算命应用
+ * 基于中国传统命理学
+ */
+
+// ===== 基础数据定义 =====
+
+// 十天干
+const TIANGAN = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+
+// 十二地支
+const DIZHI = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+
+// 十二生肖
+const SHENGXIAO = ['鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊', '猴', '鸡', '狗', '猪'];
+
+// 生肖emoji
+const SHENGXIAO_EMOJI = ['🐭', '🐂', '🐯', '🐰', '🐉', '🐍', '🐴', '🐑', '🐵', '🐔', '🐶', '🐷'];
+
+// 天干五行
+const TIANGAN_WUXING = {
+    '甲': '木', '乙': '木',
+    '丙': '火', '丁': '火',
+    '戊': '土', '己': '土',
+    '庚': '金', '辛': '金',
+    '壬': '水', '癸': '水'
+};
+
+// 地支五行
+const DIZHI_WUXING = {
+    '子': '水', '丑': '土',
+    '寅': '木', '卯': '木',
+    '辰': '土', '巳': '火',
+    '午': '火', '未': '土',
+    '申': '金', '酉': '金',
+    '戌': '土', '亥': '水'
+};
+
+// 五行相生相克
+const WUXING_SHENG = { '木': '火', '火': '土', '土': '金', '金': '水', '水': '木' };
+const WUXING_KE = { '木': '土', '土': '水', '水': '火', '火': '金', '金': '木' };
+
+// 五行颜色类名
+const WUXING_CLASS = {
+    '木': 'wuxing-wood',
+    '火': 'wuxing-fire',
+    '土': 'wuxing-earth',
+    '金': 'wuxing-metal',
+    '水': 'wuxing-water'
+};
+
+// 西方星座
+const ZODIAC_SIGNS = [
+    { name: '摩羯座', emoji: '♑', start: [1, 1], end: [1, 19] },
+    { name: '水瓶座', emoji: '♒', start: [1, 20], end: [2, 18] },
+    { name: '双鱼座', emoji: '♓', start: [2, 19], end: [3, 20] },
+    { name: '白羊座', emoji: '♈', start: [3, 21], end: [4, 19] },
+    { name: '金牛座', emoji: '♉', start: [4, 20], end: [5, 20] },
+    { name: '双子座', emoji: '♊', start: [5, 21], end: [6, 21] },
+    { name: '巨蟹座', emoji: '♋', start: [6, 22], end: [7, 22] },
+    { name: '狮子座', emoji: '♌', start: [7, 23], end: [8, 22] },
+    { name: '处女座', emoji: '♍', start: [8, 23], end: [9, 22] },
+    { name: '天秤座', emoji: '♎', start: [9, 23], end: [10, 23] },
+    { name: '天蝎座', emoji: '♏', start: [10, 24], end: [11, 22] },
+    { name: '射手座', emoji: '♐', start: [11, 23], end: [12, 21] },
+    { name: '摩羯座', emoji: '♑', start: [12, 22], end: [12, 31] }
+];
+
+// 命理解读模板
+const FORTUNE_TEMPLATES = {
+    personality: {
+        '木': [
+            '您性格仁慈善良，富有同情心，善于包容他人。',
+            '具有很强的生命力和进取心，如同春天的树木般生机勃勃。',
+            '为人正直坦率，有着君子般的品格，重情重义。'
+        ],
+        '火': [
+            '您热情开朗，充满活力，是天生的乐观主义者。',
+            '性格果断勇敢，敢于挑战，有着强烈的领导欲望。',
+            '待人真诚热情，能够感染身边的每一个人。'
+        ],
+        '土': [
+            '您为人诚实稳重，脚踏实地，值得信赖。',
+            '具有很强的责任心和耐心，做事认真负责。',
+            '性格宽厚包容，能够给人安全感和依靠。'
+        ],
+        '金': [
+            '您性格刚毅果断，意志坚强，有着很强的原则性。',
+            '做事雷厉风行，追求完美，有着很高的标准。',
+            '为人公正严明，言出必行，值得尊敬。'
+        ],
+        '水': [
+            '您聪明睿智，善于思考，有着很强的洞察力。',
+            '性格灵活变通，适应能力强，善于随机应变。',
+            '内心丰富细腻，富有想象力和创造力。'
+        ]
+    },
+    career: {
+        '木': [
+            '适合从事教育、医疗、园艺、设计等行业。',
+            '在需要创新和成长的领域能够大展身手。',
+            '建议发展与人打交道的事业，您的亲和力是优势。'
+        ],
+        '火': [
+            '适合从事销售、演艺、餐饮、能源等行业。',
+            '在需要热情和感染力的岗位上能够出类拔萃。',
+            '创业精神强，可考虑自主创业发展。'
+        ],
+        '土': [
+            '适合从事房地产、建筑、农业、金融等行业。',
+            '在需要稳定和信任的岗位上能够发挥所长。',
+            '管理能力强，适合担任中高层管理职位。'
+        ],
+        '金': [
+            '适合从事金融、法律、机械、IT等行业。',
+            '在需要精确和严谨的领域能够表现出色。',
+            '专业技术能力强，可往专家方向发展。'
+        ],
+        '水': [
+            '适合从事咨询、传媒、物流、旅游等行业。',
+            '在需要沟通和变通的岗位上能够如鱼得水。',
+            '策划能力强，适合从事幕后策划工作。'
+        ]
+    },
+    wealth: {
+        '木': [
+            '财运稳中有升，适合长期投资和稳健理财。',
+            '正财运较好，通过努力工作能够积累财富。',
+            '注意不要过于慷慨，学会合理规划开支。'
+        ],
+        '火': [
+            '财运波动较大，偏财运时有惊喜。',
+            '适合把握机会，在风险中寻求收益。',
+            '建议保持冷静，避免冲动消费和投资。'
+        ],
+        '土': [
+            '财运稳定持久，属于积少成多类型。',
+            '正财运强，通过踏实努力能够富足。',
+            '适合投资不动产等保值增值的项目。'
+        ],
+        '金': [
+            '财运较好，有贵人相助的机会。',
+            '投资眼光独到，能够发现好的机会。',
+            '建议做好财务规划，避免过度追求。'
+        ],
+        '水': [
+            '财运灵活多变，善于发现商机。',
+            '偏财运不错，可适当尝试投资理财。',
+            '注意财来财去，学会积累和储蓄。'
+        ]
+    },
+    relationship: {
+        '木': [
+            '感情上温柔体贴，容易获得异性好感。',
+            '对待感情认真负责，是很好的伴侣人选。',
+            '建议主动表达，不要过于含蓄内敛。'
+        ],
+        '火': [
+            '感情热烈奔放，容易一见钟情。',
+            '爱情中充满激情，但需要注意保持长久。',
+            '建议学会控制情绪，多给对方空间。'
+        ],
+        '土': [
+            '感情稳定踏实，是可靠的伴侣。',
+            '对待感情忠诚专一，重视家庭。',
+            '建议多一些浪漫，增添生活情趣。'
+        ],
+        '金': [
+            '感情上有原则，追求高质量的关系。',
+            '对伴侣忠诚可靠，但表达方式较为含蓄。',
+            '建议学会柔情，多表达内心的感受。'
+        ],
+        '水': [
+            '感情丰富细腻，善于理解对方。',
+            '魅力十足，异性缘好。',
+            '建议保持专一，避免三心二意。'
+        ]
+    },
+    health: {
+        '木': [
+            '注意肝胆方面的保养，保持心情舒畅。',
+            '建议多接触自然，散步郊游对身心有益。',
+            '春季尤其要注意作息规律。'
+        ],
+        '火': [
+            '注意心脏和血压方面的保养。',
+            '避免过度劳累和情绪激动。',
+            '夏季注意防暑降温，保持清淡饮食。'
+        ],
+        '土': [
+            '注意脾胃方面的保养，饮食要规律。',
+            '避免过度思虑，保持轻松心态。',
+            '换季时节特别注意身体调养。'
+        ],
+        '金': [
+            '注意肺部和呼吸系统的保养。',
+            '多进行有氧运动，增强肺活量。',
+            '秋季注意润燥，多补充水分。'
+        ],
+        '水': [
+            '注意肾脏和泌尿系统的保养。',
+            '保持充足的睡眠，避免熬夜。',
+            '冬季注意保暖，适当进补。'
+        ]
+    }
+};
+
+// 开运建议数据
+const LUCKY_DATA = {
+    color: {
+        '木': ['绿色', '青色'],
+        '火': ['红色', '紫色'],
+        '土': ['黄色', '棕色'],
+        '金': ['白色', '金色'],
+        '水': ['黑色', '蓝色']
+    },
+    number: {
+        '木': ['3', '8'],
+        '火': ['2', '7'],
+        '土': ['5', '10'],
+        '金': ['4', '9'],
+        '水': ['1', '6']
+    },
+    direction: {
+        '木': '东方',
+        '火': '南方',
+        '土': '中央',
+        '金': '西方',
+        '水': '北方'
+    },
+    flower: {
+        '木': '兰花、竹子',
+        '火': '玫瑰、向日葵',
+        '土': '菊花、牡丹',
+        '金': '百合、桂花',
+        '水': '荷花、梅花'
+    }
+};
+
+// ===== 工具函数 =====
+
+/**
+ * 获取农历年的天干地支
+ */
+function getYearGanZhi(year) {
+    // 以1984年甲子年为基准
+    const offset = year - 1984;
+    const ganIndex = ((offset % 10) + 10) % 10;
+    const zhiIndex = ((offset % 12) + 12) % 12;
+    return {
+        gan: TIANGAN[ganIndex],
+        zhi: DIZHI[zhiIndex]
+    };
+}
+
+/**
+ * 获取月柱（简化算法）
+ */
+function getMonthGanZhi(year, month) {
+    // 月柱天干由年干推算
+    const yearGan = getYearGanZhi(year).gan;
+    const yearGanIndex = TIANGAN.indexOf(yearGan);
+    
+    // 月支从寅开始，正月为寅
+    const zhiIndex = (month + 1) % 12;
+    
+    // 月干计算：年干*2 + 月份
+    const ganIndex = (yearGanIndex * 2 + month) % 10;
+    
+    return {
+        gan: TIANGAN[ganIndex],
+        zhi: DIZHI[zhiIndex]
+    };
+}
+
+/**
+ * 获取日柱（简化算法）
+ */
+function getDayGanZhi(year, month, day) {
+    // 使用简化的日柱计算方法
+    const baseDate = new Date(1900, 0, 31); // 1900年1月31日是甲子日
+    const targetDate = new Date(year, month - 1, day);
+    const diffDays = Math.floor((targetDate - baseDate) / (24 * 60 * 60 * 1000));
+    
+    const ganIndex = ((diffDays % 10) + 10) % 10;
+    const zhiIndex = ((diffDays % 12) + 12) % 12;
+    
+    return {
+        gan: TIANGAN[ganIndex],
+        zhi: DIZHI[zhiIndex]
+    };
+}
+
+/**
+ * 获取时柱
+ */
+function getHourGanZhi(dayGan, hour) {
+    if (hour === null || hour === undefined || hour === '') {
+        return null;
+    }
+    
+    const dayGanIndex = TIANGAN.indexOf(dayGan);
+    const zhiIndex = parseInt(hour);
+    
+    // 时干计算：日干*2 + 时支
+    const ganIndex = (dayGanIndex * 2 + zhiIndex) % 10;
+    
+    return {
+        gan: TIANGAN[ganIndex],
+        zhi: DIZHI[zhiIndex]
+    };
+}
+
+/**
+ * 获取生肖
+ */
+function getShengXiao(year) {
+    const index = (year - 1900) % 12;
+    return {
+        name: SHENGXIAO[index],
+        emoji: SHENGXIAO_EMOJI[index]
+    };
+}
+
+/**
+ * 获取星座
+ */
+function getZodiacSign(month, day) {
+    for (const sign of ZODIAC_SIGNS) {
+        const [startMonth, startDay] = sign.start;
+        const [endMonth, endDay] = sign.end;
+        
+        if (month === startMonth && day >= startDay) {
+            return sign;
+        }
+        if (month === endMonth && day <= endDay) {
+            return sign;
+        }
+    }
+    return ZODIAC_SIGNS[0]; // 默认摩羯座
+}
+
+/**
+ * 分析五行分布
+ */
+function analyzeWuXing(bazi) {
+    const count = { '木': 0, '火': 0, '土': 0, '金': 0, '水': 0 };
+    
+    // 统计天干五行
+    bazi.forEach(pillar => {
+        if (pillar) {
+            count[TIANGAN_WUXING[pillar.gan]]++;
+            count[DIZHI_WUXING[pillar.zhi]]++;
+        }
+    });
+    
+    return count;
+}
+
+/**
+ * 获取日主五行
+ */
+function getDayMasterElement(dayGan) {
+    return TIANGAN_WUXING[dayGan];
+}
+
+/**
+ * 分析五行强弱
+ */
+function analyzeWuXingStrength(wuxingCount) {
+    const total = Object.values(wuxingCount).reduce((a, b) => a + b, 0);
+    const avg = total / 5;
+    
+    const strong = [];
+    const weak = [];
+    const missing = [];
+    
+    for (const [element, count] of Object.entries(wuxingCount)) {
+        if (count === 0) {
+            missing.push(element);
+        } else if (count > avg) {
+            strong.push(element);
+        } else if (count < avg) {
+            weak.push(element);
+        }
+    }
+    
+    return { strong, weak, missing };
+}
+
+/**
+ * 随机选择数组元素
+ */
+function randomChoice(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+/**
+ * 生成命理解读
+ */
+function generateFortuneReading(dayMaster, wuxingAnalysis) {
+    const readings = [];
+    
+    // 性格分析
+    readings.push({
+        title: '性格特质',
+        icon: '🎭',
+        content: randomChoice(FORTUNE_TEMPLATES.personality[dayMaster])
+    });
+    
+    // 事业分析
+    readings.push({
+        title: '事业发展',
+        icon: '💼',
+        content: randomChoice(FORTUNE_TEMPLATES.career[dayMaster])
+    });
+    
+    // 财运分析
+    readings.push({
+        title: '财富运势',
+        icon: '💰',
+        content: randomChoice(FORTUNE_TEMPLATES.wealth[dayMaster])
+    });
+    
+    // 感情分析
+    readings.push({
+        title: '感情姻缘',
+        icon: '💕',
+        content: randomChoice(FORTUNE_TEMPLATES.relationship[dayMaster])
+    });
+    
+    // 健康分析
+    readings.push({
+        title: '健康提示',
+        icon: '🏥',
+        content: randomChoice(FORTUNE_TEMPLATES.health[dayMaster])
+    });
+    
+    return readings;
+}
+
+/**
+ * 生成开运建议
+ */
+function generateLuckyAdvice(dayMaster, wuxingAnalysis) {
+    // 找出需要补充的五行
+    let luckyElement = dayMaster;
+    if (wuxingAnalysis.missing.length > 0) {
+        luckyElement = wuxingAnalysis.missing[0];
+    } else if (wuxingAnalysis.weak.length > 0) {
+        luckyElement = wuxingAnalysis.weak[0];
+    }
+    
+    return {
+        color: LUCKY_DATA.color[luckyElement].join('、'),
+        number: LUCKY_DATA.number[luckyElement].join('、'),
+        direction: LUCKY_DATA.direction[luckyElement],
+        flower: LUCKY_DATA.flower[luckyElement],
+        element: luckyElement
+    };
+}
+
+// ===== DOM 操作 =====
+
+document.addEventListener('DOMContentLoaded', function() {
+    initForm();
+    setupEventListeners();
+});
+
+/**
+ * 初始化表单选项
+ */
+function initForm() {
+    const yearSelect = document.getElementById('birthYear');
+    const monthSelect = document.getElementById('birthMonth');
+    const daySelect = document.getElementById('birthDay');
+    
+    // 填充年份（1940-2025）
+    const currentYear = new Date().getFullYear();
+    for (let year = currentYear; year >= 1940; year--) {
+        const option = document.createElement('option');
+        option.value = year;
+        option.textContent = `${year}年`;
+        yearSelect.appendChild(option);
+    }
+    
+    // 填充月份
+    for (let month = 1; month <= 12; month++) {
+        const option = document.createElement('option');
+        option.value = month;
+        option.textContent = `${month}月`;
+        monthSelect.appendChild(option);
+    }
+    
+    // 填充日期
+    for (let day = 1; day <= 31; day++) {
+        const option = document.createElement('option');
+        option.value = day;
+        option.textContent = `${day}日`;
+        daySelect.appendChild(option);
+    }
+}
+
+/**
+ * 设置事件监听
+ */
+function setupEventListeners() {
+    const form = document.getElementById('birthForm');
+    const resetBtn = document.getElementById('resetBtn');
+    
+    form.addEventListener('submit', handleSubmit);
+    resetBtn.addEventListener('click', handleReset);
+    
+    // 月份变化时更新日期选项
+    document.getElementById('birthMonth').addEventListener('change', updateDayOptions);
+    document.getElementById('birthYear').addEventListener('change', updateDayOptions);
+}
+
+/**
+ * 更新日期选项
+ */
+function updateDayOptions() {
+    const year = parseInt(document.getElementById('birthYear').value);
+    const month = parseInt(document.getElementById('birthMonth').value);
+    const daySelect = document.getElementById('birthDay');
+    const currentDay = parseInt(daySelect.value);
+    
+    if (!year || !month) return;
+    
+    // 计算该月天数
+    const daysInMonth = new Date(year, month, 0).getDate();
+    
+    // 保存当前选择
+    daySelect.innerHTML = '<option value="">选择日期</option>';
+    
+    for (let day = 1; day <= daysInMonth; day++) {
+        const option = document.createElement('option');
+        option.value = day;
+        option.textContent = `${day}日`;
+        if (day === currentDay && currentDay <= daysInMonth) {
+            option.selected = true;
+        }
+        daySelect.appendChild(option);
+    }
+}
+
+/**
+ * 处理表单提交
+ */
+function handleSubmit(e) {
+    e.preventDefault();
+    
+    const year = parseInt(document.getElementById('birthYear').value);
+    const month = parseInt(document.getElementById('birthMonth').value);
+    const day = parseInt(document.getElementById('birthDay').value);
+    const hour = document.getElementById('birthHour').value;
+    const gender = document.getElementById('gender').value;
+    
+    // 计算八字
+    const result = calculateBazi(year, month, day, hour, gender);
+    
+    // 显示结果
+    displayResult(result);
+}
+
+/**
+ * 计算八字
+ */
+function calculateBazi(year, month, day, hour, gender) {
+    // 计算四柱
+    const yearPillar = getYearGanZhi(year);
+    const monthPillar = getMonthGanZhi(year, month);
+    const dayPillar = getDayGanZhi(year, month, day);
+    const hourPillar = hour ? getHourGanZhi(dayPillar.gan, hour) : null;
+    
+    const bazi = [yearPillar, monthPillar, dayPillar, hourPillar];
+    
+    // 获取生肖和星座
+    const shengxiao = getShengXiao(year);
+    const zodiac = getZodiacSign(month, day);
+    
+    // 分析五行
+    const wuxingCount = analyzeWuXing(bazi);
+    const wuxingAnalysis = analyzeWuXingStrength(wuxingCount);
+    
+    // 获取日主
+    const dayMaster = getDayMasterElement(dayPillar.gan);
+    
+    // 生成命理解读
+    const fortuneReading = generateFortuneReading(dayMaster, wuxingAnalysis);
+    
+    // 生成开运建议
+    const luckyAdvice = generateLuckyAdvice(dayMaster, wuxingAnalysis);
+    
+    return {
+        bazi,
+        shengxiao,
+        zodiac,
+        wuxingCount,
+        wuxingAnalysis,
+        dayMaster,
+        fortuneReading,
+        luckyAdvice,
+        gender
+    };
+}
+
+/**
+ * 显示结果
+ */
+function displayResult(result) {
+    // 显示八字命盘
+    displayBazi(result.bazi);
+    
+    // 显示生肖星座
+    displayZodiac(result.shengxiao, result.zodiac);
+    
+    // 显示五行分析
+    displayWuXing(result.wuxingCount, result.wuxingAnalysis, result.dayMaster);
+    
+    // 显示命理解读
+    displayFortuneReading(result.fortuneReading);
+    
+    // 显示开运建议
+    displayLuckyAdvice(result.luckyAdvice);
+    
+    // 显示结果区域
+    document.getElementById('resultSection').classList.remove('hidden');
+    
+    // 滚动到结果区域
+    setTimeout(() => {
+        document.getElementById('resultSection').scrollIntoView({ 
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }, 100);
+}
+
+/**
+ * 显示八字命盘
+ */
+function displayBazi(bazi) {
+    const labels = ['年柱', '月柱', '日柱', '时柱'];
+    const grid = document.getElementById('baziGrid');
+    
+    grid.innerHTML = bazi.map((pillar, index) => {
+        if (!pillar) {
+            return `
+                <div class="bazi-pillar">
+                    <div class="pillar-label">${labels[index]}</div>
+                    <div class="pillar-tiangan">-</div>
+                    <div class="pillar-dizhi">-</div>
+                    <div class="pillar-wuxing">未知</div>
+                </div>
+            `;
+        }
+        
+        const ganWuxing = TIANGAN_WUXING[pillar.gan];
+        const zhiWuxing = DIZHI_WUXING[pillar.zhi];
+        
+        return `
+            <div class="bazi-pillar">
+                <div class="pillar-label">${labels[index]}</div>
+                <div class="pillar-tiangan">${pillar.gan}</div>
+                <div class="pillar-dizhi">${pillar.zhi}</div>
+                <div class="pillar-wuxing">
+                    <span class="${WUXING_CLASS[ganWuxing]}">${ganWuxing}</span>
+                    <span class="${WUXING_CLASS[zhiWuxing]}">${zhiWuxing}</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+/**
+ * 显示生肖星座
+ */
+function displayZodiac(shengxiao, zodiac) {
+    const container = document.getElementById('zodiacInfo');
+    
+    container.innerHTML = `
+        <div class="zodiac-item">
+            <span class="zodiac-icon">${shengxiao.emoji}</span>
+            <div class="zodiac-text">
+                <h3>生肖${shengxiao.name}</h3>
+                <p>中国传统十二生肖</p>
+            </div>
+        </div>
+        <div class="zodiac-item">
+            <span class="zodiac-icon">${zodiac.emoji}</span>
+            <div class="zodiac-text">
+                <h3>${zodiac.name}</h3>
+                <p>西方十二星座</p>
+            </div>
+        </div>
+    `;
+}
+
+/**
+ * 显示五行分析
+ */
+function displayWuXing(wuxingCount, wuxingAnalysis, dayMaster) {
+    const container = document.getElementById('wuxingAnalysis');
+    const maxCount = Math.max(...Object.values(wuxingCount), 1);
+    
+    const elements = [
+        { name: '木', class: 'wood', emoji: '🌳' },
+        { name: '火', class: 'fire', emoji: '🔥' },
+        { name: '土', class: 'earth', emoji: '🏔️' },
+        { name: '金', class: 'metal', emoji: '🪙' },
+        { name: '水', class: 'water', emoji: '💧' }
+    ];
+    
+    // 五行图表
+    const chartHtml = `
+        <div class="wuxing-chart">
+            ${elements.map(el => `
+                <div class="wuxing-bar">
+                    <div class="bar ${el.class}" 
+                         style="height: ${(wuxingCount[el.name] / maxCount) * 100}px"
+                         data-count="${wuxingCount[el.name]}">
+                    </div>
+                    <span class="wuxing-label">${el.emoji} ${el.name}</span>
+                </div>
+            `).join('')}
+        </div>
+    `;
+    
+    // 五行总结
+    let summaryText = `您的日主为<strong>${dayMaster}</strong>，`;
+    
+    if (wuxingAnalysis.strong.length > 0) {
+        summaryText += `五行中<strong>${wuxingAnalysis.strong.join('、')}</strong>较旺，`;
+    }
+    if (wuxingAnalysis.weak.length > 0) {
+        summaryText += `<strong>${wuxingAnalysis.weak.join('、')}</strong>较弱，`;
+    }
+    if (wuxingAnalysis.missing.length > 0) {
+        summaryText += `缺<strong>${wuxingAnalysis.missing.join('、')}</strong>，`;
+    }
+    
+    summaryText += `建议通过颜色、方位等方式补充所缺五行。`;
+    
+    const summaryHtml = `
+        <div class="wuxing-summary">
+            <h4>五行解析</h4>
+            <p>${summaryText}</p>
+        </div>
+    `;
+    
+    container.innerHTML = chartHtml + summaryHtml;
+}
+
+/**
+ * 显示命理解读
+ */
+function displayFortuneReading(readings) {
+    const container = document.getElementById('fortuneReading');
+    
+    container.innerHTML = readings.map(reading => `
+        <div class="fortune-item">
+            <h4><span>${reading.icon}</span> ${reading.title}</h4>
+            <p>${reading.content}</p>
+        </div>
+    `).join('');
+}
+
+/**
+ * 显示开运建议
+ */
+function displayLuckyAdvice(advice) {
+    const container = document.getElementById('adviceContent');
+    
+    container.innerHTML = `
+        <div class="advice-item">
+            <div class="advice-icon">🎨</div>
+            <div class="advice-label">幸运颜色</div>
+            <div class="advice-value">${advice.color}</div>
+        </div>
+        <div class="advice-item">
+            <div class="advice-icon">🔢</div>
+            <div class="advice-label">幸运数字</div>
+            <div class="advice-value">${advice.number}</div>
+        </div>
+        <div class="advice-item">
+            <div class="advice-icon">🧭</div>
+            <div class="advice-label">吉利方位</div>
+            <div class="advice-value">${advice.direction}</div>
+        </div>
+        <div class="advice-item">
+            <div class="advice-icon">🌸</div>
+            <div class="advice-label">开运花卉</div>
+            <div class="advice-value">${advice.flower}</div>
+        </div>
+    `;
+}
+
+/**
+ * 重置表单
+ */
+function handleReset() {
+    document.getElementById('birthForm').reset();
+    document.getElementById('resultSection').classList.add('hidden');
+    
+    // 滚动到顶部
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+

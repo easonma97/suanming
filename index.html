@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>玄机命理 - 八字算命</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="stars"></div>
+    <div class="twinkling"></div>
+
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <span class="bagua">☯</span>
+                <h1>玄机命理</h1>
+            </div>
+            <p class="tagline">探索命运的奥秘，洞察人生的轨迹</p>
+        </header>
+
+        <main class="main-content">
+            <section class="input-section">
+                <div class="card input-card">
+                    <h2>
+                        <span class="icon">📅</span>
+                        请输入您的出生信息
+                    </h2>
+                    <form id="birthForm" class="birth-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="birthYear">出生年份</label>
+                                <select id="birthYear" required>
+                                    <option value="">选择年份</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="birthMonth">出生月份</label>
+                                <select id="birthMonth" required>
+                                    <option value="">选择月份</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="birthDay">出生日期</label>
+                                <select id="birthDay" required>
+                                    <option value="">选择日期</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="birthHour">出生时辰（可选）</label>
+                                <select id="birthHour">
+                                    <option value="">不确定</option>
+                                    <option value="0">子时 (23:00-01:00)</option>
+                                    <option value="1">丑时 (01:00-03:00)</option>
+                                    <option value="2">寅时 (03:00-05:00)</option>
+                                    <option value="3">卯时 (05:00-07:00)</option>
+                                    <option value="4">辰时 (07:00-09:00)</option>
+                                    <option value="5">巳时 (09:00-11:00)</option>
+                                    <option value="6">午时 (11:00-13:00)</option>
+                                    <option value="7">未时 (13:00-15:00)</option>
+                                    <option value="8">申时 (15:00-17:00)</option>
+                                    <option value="9">酉时 (17:00-19:00)</option>
+                                    <option value="10">戌时 (19:00-21:00)</option>
+                                    <option value="11">亥时 (21:00-23:00)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="gender">性别</label>
+                                <select id="gender" required>
+                                    <option value="">选择性别</option>
+                                    <option value="male">男</option>
+                                    <option value="female">女</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn">
+                            <span class="btn-text">开始算命</span>
+                            <span class="btn-icon">🔮</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="resultSection" class="result-section hidden">
+                <div class="card result-card bazi-card">
+                    <h2>
+                        <span class="icon">🏮</span>
+                        八字命盘
+                    </h2>
+                    <div class="bazi-grid" id="baziGrid">
+                        <!-- 八字信息将在这里动态生成 -->
+                    </div>
+                </div>
+
+                <div class="card result-card zodiac-card">
+                    <h2>
+                        <span class="icon">🐉</span>
+                        生肖与星座
+                    </h2>
+                    <div class="zodiac-info" id="zodiacInfo">
+                        <!-- 生肖信息将在这里动态生成 -->
+                    </div>
+                </div>
+
+                <div class="card result-card wuxing-card">
+                    <h2>
+                        <span class="icon">🌊</span>
+                        五行分析
+                    </h2>
+                    <div class="wuxing-analysis" id="wuxingAnalysis">
+                        <!-- 五行分析将在这里动态生成 -->
+                    </div>
+                </div>
+
+                <div class="card result-card fortune-card">
+                    <h2>
+                        <span class="icon">✨</span>
+                        命理解读
+                    </h2>
+                    <div class="fortune-reading" id="fortuneReading">
+                        <!-- 命理解读将在这里动态生成 -->
+                    </div>
+                </div>
+
+                <div class="card result-card advice-card">
+                    <h2>
+                        <span class="icon">💡</span>
+                        开运建议
+                    </h2>
+                    <div class="advice-content" id="adviceContent">
+                        <!-- 开运建议将在这里动态生成 -->
+                    </div>
+                </div>
+
+                <button class="reset-btn" id="resetBtn">
+                    <span>重新算命</span>
+                    <span class="icon">🔄</span>
+                </button>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>⚠️ 仅供娱乐参考，命运掌握在自己手中</p>
+            <p class="copyright">© 2026 玄机命理</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
